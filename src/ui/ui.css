@@ -1,0 +1,1380 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+  --bg-obsidian: #07090c;
+  --panel-dark: rgba(12, 14, 19, 0.84);
+  --panel-darker: rgba(8, 9, 13, 0.92);
+  --brass-bright: #f0d28a;
+  --brass-mid: #b99145;
+  --brass-dark: #5c441c;
+  --brass-border: rgba(185, 145, 69, 0.42);
+  --ivory: #f0e6d2;
+  --ivory-muted: #a69c8a;
+  --spectral-teal: #7ba6ad;
+  --spectral-glow: rgba(123, 166, 173, 0.25);
+  --amber-glow: rgba(235, 178, 76, 0.28);
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: #040507;
+  color: var(--ivory);
+  font-family: var(--font-serif);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 1920x1080 16:9 Game Viewport */
+.game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background: var(--bg-obsidian);
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
+}
+
+/* Screen Management */
+.screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.screen.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+/* Cinematic Backgrounds */
+.screen-bg {
+  position: absolute;
+  inset: -2%;
+  background-size: cover;
+  background-position: center;
+  filter: contrast(1.04) saturate(0.95);
+  transform: scale(1.02);
+  transition: transform 12s ease-out;
+  z-index: 0;
+}
+
+.screen.is-active .screen-bg {
+  transform: scale(1);
+}
+
+.bg-main-menu {
+  background-image: url('../assets/bg_main_menu.jpg');
+}
+
+#screen-main-menu {
+  background: #07090c;
+}
+
+.bg-victory {
+  background-image: url('../assets/bg_victory.jpg');
+}
+
+.bg-defeat {
+  background-image: url('../assets/bg_defeat.jpg');
+}
+
+#screen-defeat {
+  background: #08090c;
+}
+
+#screen-defeat .screen-bg {
+  filter: brightness(0.72) saturate(0.55) contrast(1.12);
+}
+
+/* Vignette & Chiaroscuro Scrims */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 35%, rgba(5, 7, 10, 0.78) 100%),
+    linear-gradient(90deg, rgba(6, 8, 12, 0.86) 0%, rgba(6, 8, 12, 0.35) 48%, rgba(6, 8, 12, 0.25) 100%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.vignette--center {
+  background:
+    radial-gradient(ellipse at center, rgba(6, 8, 12, 0.25) 0%, rgba(5, 7, 10, 0.88) 100%);
+}
+
+/* Atmospheric Particles */
+.atmosphere-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Rain effect for Main Menu */
+.rain-drop {
+  position: absolute;
+  width: 1px;
+  height: 45px;
+  background: linear-gradient(180deg, transparent, rgba(185, 210, 235, 0.22), transparent);
+  animation: rainFall linear infinite;
+}
+
+@keyframes rainFall {
+  0% { transform: translateY(-60px) translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(108vh) translateX(-28px); opacity: 0; }
+}
+
+/* Golden dust motes for Victory */
+.dust-mote {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--brass-bright) 0%, transparent 70%);
+  box-shadow: 0 0 8px rgba(240, 210, 138, 0.6);
+  animation: floatMote ease-in-out infinite;
+}
+
+@keyframes floatMote {
+  0%, 100% { transform: translateY(0) translateX(0) scale(0.8); opacity: 0.2; }
+  50% { transform: translateY(-28px) translateX(14px) scale(1.2); opacity: 0.85; }
+}
+
+/* Spectral fog for Defeat */
+.fog-layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 30% 70%, rgba(123, 166, 173, 0.08), transparent 50%),
+    radial-gradient(circle at 75% 40%, rgba(123, 166, 173, 0.06), transparent 45%);
+  animation: fogDrift 14s ease-in-out infinite alternate;
+}
+
+@keyframes fogDrift {
+  0% { transform: translateX(-2%) scale(1); opacity: 0.6; }
+  100% { transform: translateX(2%) scale(1.05); opacity: 0.95; }
+}
+
+/* =========================================================
+   SCREEN 1: MAIN MENU LAYOUT
+   ========================================================= */
+.main-menu-content {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 7%;
+  max-width: 740px;
+}
+
+.title-lockup {
+  margin-bottom: 3.2rem;
+}
+
+.title-eyebrow {
+  font-family: var(--font-display);
+  font-size: clamp(0.65rem, 0.85vw, 0.95rem);
+  letter-spacing: 0.42em;
+  color: var(--brass-mid);
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.title-eyebrow::after {
+  content: '';
+  height: 1px;
+  width: 64px;
+  background: linear-gradient(90deg, var(--brass-mid), transparent);
+}
+
+.game-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 4.1vw, 4.6rem);
+  line-height: 1.06;
+  letter-spacing: 0.08em;
+  color: var(--ivory);
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.9),
+    0 12px 32px rgba(0, 0, 0, 0.85),
+    0 0 40px rgba(235, 178, 76, 0.14);
+}
+
+.game-title span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.62em;
+  letter-spacing: 0.24em;
+  color: var(--brass-bright);
+  margin-bottom: 0.2rem;
+}
+
+.title-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.title-divider-line {
+  height: 1px;
+  width: 180px;
+  background: linear-gradient(90deg, var(--brass-mid), rgba(185, 145, 69, 0.1));
+}
+
+.title-divider-diamond {
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--brass-bright);
+  transform: rotate(45deg);
+  background: rgba(240, 210, 138, 0.2);
+}
+
+.menu-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  width: 100%;
+  max-width: 390px;
+}
+
+/* =========================================================
+   SIGNATURE BUTTON SYSTEM: ANTIQUE MANSION PLAQUES
+   ========================================================= */
+.mansion-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  height: 58px;
+  padding: 0 1.6rem;
+  background: linear-gradient(180deg, #171a22 0%, #0c0e13 55%, #090a0e 100%);
+  border: none;
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 1.05vw, 1.1rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  clip-path: polygon(
+    14px 0%, calc(100% - 14px) 0%,
+    100% 14px, 100% calc(100% - 14px),
+    calc(100% - 14px) 100%, 14px 100%,
+    0% calc(100% - 14px), 0% 14px
+  );
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(240, 210, 138, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    color 0.25s ease,
+    filter 0.25s ease;
+  overflow: hidden;
+}
+
+/* Engraved Brass Border Frame */
+.mansion-btn::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border: 1px solid rgba(185, 145, 69, 0.38);
+  clip-path: polygon(
+    13px 0%, calc(100% - 13px) 0%,
+    100% 13px, 100% calc(100% - 13px),
+    calc(100% - 13px) 100%, 13px 100%,
+    0% calc(100% - 13px), 0% 13px
+  );
+  pointer-events: none;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Golden Reflection Sheen */
+.mansion-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 75%;
+  height: 100%;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(240, 210, 138, 0.12) 48%,
+    rgba(255, 238, 190, 0.24) 50%,
+    rgba(240, 210, 138, 0.12) 52%,
+    transparent 80%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* HOVER STATE */
+.mansion-btn:hover {
+  transform: translateY(-2px) scale(1.018);
+  color: #fff6e5;
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.85),
+    0 0 22px rgba(185, 145, 69, 0.24),
+    inset 0 1px 0 rgba(240, 210, 138, 0.35);
+}
+
+.mansion-btn:hover::before {
+  border-color: rgba(240, 210, 138, 0.85);
+}
+
+.mansion-btn:hover::after {
+  left: 140%;
+}
+
+/* PRESSED STATE (Mechanical Key Press) */
+.mansion-btn:active {
+  transform: translateY(2px) scale(0.985);
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.9),
+    0 0 18px rgba(240, 210, 138, 0.4),
+    inset 0 3px 8px rgba(0, 0, 0, 0.95);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.mansion-btn:active::before {
+  border-color: #fff0c4;
+}
+
+/* PRIMARY DOMINANT BUTTON */
+.mansion-btn--primary {
+  height: 68px;
+  background: linear-gradient(180deg, #241e16 0%, #14110e 55%, #0c0a08 100%);
+  border: 1px solid rgba(240, 210, 138, 0.3);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.85),
+    0 0 24px rgba(185, 145, 69, 0.16),
+    inset 0 1px 0 rgba(240, 210, 138, 0.28);
+}
+
+.mansion-btn--primary::before {
+  border-color: rgba(240, 210, 138, 0.65);
+}
+
+.mansion-btn--primary:hover {
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.9),
+    0 0 32px rgba(235, 178, 76, 0.35),
+    inset 0 1px 0 rgba(255, 232, 170, 0.45);
+}
+
+/* Defeat-themed spectral primary button */
+.mansion-btn--spectral {
+  background: linear-gradient(180deg, #161d22 0%, #0d1216 55%, #080b0e 100%);
+}
+
+.mansion-btn--spectral:hover {
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.9),
+    0 0 28px rgba(123, 166, 173, 0.32),
+    inset 0 1px 0 rgba(180, 220, 225, 0.35);
+}
+
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--brass-bright);
+  opacity: 0.88;
+  transition: transform 0.28s ease, color 0.25s ease;
+}
+
+.mansion-btn:hover .btn-icon {
+  transform: scale(1.1);
+  opacity: 1;
+}
+
+.btn-label {
+  flex: 1;
+  text-align: left;
+}
+
+.btn-ornament {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--brass-mid);
+  transform: rotate(45deg);
+  opacity: 0.55;
+  transition: opacity 0.25s ease, background 0.25s ease;
+}
+
+.mansion-btn:hover .btn-ornament {
+  opacity: 1;
+  background: var(--brass-bright);
+}
+
+/* =========================================================
+   SCREEN 2 & 3: VICTORY & DEFEAT RESULTS PANELS
+   ========================================================= */
+.results-stage {
+  position: relative;
+  z-index: 4;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 7%;
+}
+
+.results-stage--center {
+  justify-content: center;
+}
+
+.results-panel {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 3rem 3.2rem;
+  background: linear-gradient(180deg, rgba(16, 18, 24, 0.9) 0%, rgba(9, 10, 14, 0.94) 100%);
+  backdrop-filter: blur(14px);
+  clip-path: polygon(
+    22px 0%, calc(100% - 22px) 0%,
+    100% 22px, 100% calc(100% - 22px),
+    calc(100% - 22px) 100%, 22px 100%,
+    0% calc(100% - 22px), 0% 22px
+  );
+  box-shadow:
+    0 30px 70px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(240, 210, 138, 0.2);
+}
+
+.results-panel::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1px solid rgba(185, 145, 69, 0.45);
+  clip-path: polygon(
+    20px 0%, calc(100% - 20px) 0%,
+    100% 20px, 100% calc(100% - 20px),
+    calc(100% - 20px) 100%, 20px 100%,
+    0% calc(100% - 20px), 0% 20px
+  );
+  pointer-events: none;
+}
+
+.results-panel--defeat::before {
+  border-color: rgba(123, 166, 173, 0.35);
+}
+
+.panel-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+  color: var(--brass-bright);
+  margin-bottom: 0.6rem;
+}
+
+.panel-title--gameover {
+  font-size: clamp(2.8rem, 4.4vw, 4.8rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.02;
+  color: #f3e6e4;
+  text-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.95),
+    0 0 32px rgba(155, 22, 32, 0.45);
+  margin-bottom: 0.45rem;
+}
+
+.panel-subtitle--youlost {
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(0.9rem, 1.15vw, 1.2rem);
+  letter-spacing: 0.38em;
+  color: #c85a62;
+  margin-bottom: 1.8rem;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ivory);
+  margin-bottom: 0.75rem;
+}
+
+.panel-subtitle {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.3vw, 1.35rem);
+  line-height: 1.5;
+  color: var(--ivory-muted);
+  margin-bottom: 2rem;
+}
+
+/* Relic / Outcome Stats Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 0;
+  margin-bottom: 2.2rem;
+  border-top: 1px solid rgba(185, 145, 69, 0.22);
+  border-bottom: 1px solid rgba(185, 145, 69, 0.22);
+}
+
+.stats-grid--defeat {
+  border-color: rgba(123, 166, 173, 0.2);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-label {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ivory-muted);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 1.5vw, 1.55rem);
+  font-weight: 600;
+  color: var(--brass-bright);
+}
+
+.stat-value--defeat {
+  color: var(--spectral-teal);
+}
+
+.panel-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Camera Shake on Burst / Flash */
+.screen.is-active.shake-victory {
+  animation: cameraShakeSubtle 0.55s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.15s both;
+}
+
+.screen.is-active.shake-defeat {
+  animation: cameraShakeHeavy 0.65s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.05s both;
+}
+
+@keyframes cameraShakeSubtle {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-3px, 2px); }
+  40% { transform: translate(3px, -2px); }
+  60% { transform: translate(-2px, -1px); }
+  80% { transform: translate(2px, 1px); }
+}
+
+@keyframes cameraShakeHeavy {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-6px, 4px); }
+  30% { transform: translate(6px, -4px); }
+  45% { transform: translate(-4px, -3px); }
+  60% { transform: translate(4px, 3px); }
+  75% { transform: translate(-2px, 1px); }
+}
+
+/* Victory Volumetric Rays & Rotating Rune Ring */
+.victory-rays {
+  position: absolute;
+  left: 34%;
+  top: 52%;
+  width: 90vw;
+  height: 90vw;
+  transform: translate(-50%, -50%);
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg, rgba(240, 210, 138, 0.07) 18deg, transparent 36deg,
+    transparent 72deg, rgba(240, 210, 138, 0.05) 90deg, transparent 108deg,
+    transparent 150deg, rgba(240, 210, 138, 0.07) 170deg, transparent 190deg,
+    transparent 240deg, rgba(240, 210, 138, 0.05) 260deg, transparent 280deg,
+    transparent 320deg, rgba(240, 210, 138, 0.06) 340deg, transparent 360deg
+  );
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  animation: raysRotate 36s linear infinite;
+}
+
+.screen.is-active .victory-rays {
+  opacity: 1;
+  transition: opacity 1.5s ease;
+}
+
+@keyframes raysRotate {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.relic-rune-ring {
+  position: absolute;
+  left: 34%;
+  top: 52%;
+  width: 24vw;
+  height: 24vw;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  animation: runeSpin 28s linear infinite reverse;
+}
+
+.screen.is-active .relic-rune-ring {
+  opacity: 0.75;
+  transition: opacity 1.8s ease 0.2s;
+}
+
+@keyframes runeSpin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Defeat Crimson Flash, Wave & Ghost Eyes */
+.crimson-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(190, 20, 30, 0.55), rgba(90, 5, 10, 0.75));
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.screen.is-active .crimson-flash {
+  animation: flashBang 0.9s ease-out forwards;
+}
+
+@keyframes flashBang {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+.crimson-wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20vw;
+  height: 20vw;
+  border-radius: 50%;
+  border: 2px solid rgba(200, 35, 45, 0.55);
+  box-shadow: 0 0 40px rgba(180, 20, 30, 0.45);
+  transform: translate(-50%, -50%) scale(0.2);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.screen.is-active .crimson-wave {
+  animation: waveExpand 1.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s forwards;
+}
+
+@keyframes waveExpand {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(7); opacity: 0; }
+}
+
+.ghost-eyes {
+  position: absolute;
+  left: 69%;
+  top: 39%;
+  display: flex;
+  gap: 10px;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.ghost-eyes span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffd6d6;
+  box-shadow: 0 0 12px 4px rgba(220, 45, 55, 0.85);
+}
+
+.screen.is-active .ghost-eyes {
+  animation: ghostEyesAppear 5s ease-in-out 0.8s infinite;
+}
+
+@keyframes ghostEyesAppear {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.85; }
+}
+
+/* =========================================================
+   VICTORY CELEBRATION & RELIC GLOW (ADDITIVE ONLY)
+   ========================================================= */
+.relic-glow-aura {
+  position: absolute;
+  left: 34%;
+  top: 52%;
+  width: 38vw;
+  height: 38vw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, rgba(240, 210, 138, 0.22) 0%, rgba(185, 145, 69, 0.08) 40%, transparent 70%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  animation: relicPulse 4.5s ease-in-out infinite;
+}
+
+.screen.is-active .relic-glow-aura {
+  opacity: 1;
+}
+
+@keyframes relicPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.65; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
+}
+
+.results-panel--victory {
+  text-align: center;
+}
+
+.results-panel--victory .congrats-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.35vw, 2.55rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--brass-bright);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9), 0 0 24px rgba(240, 210, 138, 0.35);
+  margin-bottom: 0.45rem;
+  opacity: 0;
+  transform: scale(0.92);
+}
+
+.results-panel--victory .congrats-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+  letter-spacing: 0.36em;
+  color: var(--ivory);
+  margin-bottom: 0;
+  opacity: 0;
+}
+
+.screen.is-active .congrats-title {
+  animation: congratsReveal 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
+}
+
+.screen.is-active .congrats-subtitle {
+  animation: congratsSubReveal 0.9s ease-out 0.55s forwards;
+}
+
+@keyframes congratsReveal {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes congratsSubReveal {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 0.92; transform: translateY(0); }
+}
+
+.congrats-sparkle {
+  position: absolute;
+  top: -6px;
+  right: 8px;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle, #fff6d6 0%, var(--brass-bright) 40%, transparent 72%);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.screen.is-active .congrats-sparkle {
+  animation: sparkleFlash 1.8s ease-out 0.45s forwards;
+}
+
+@keyframes sparkleFlash {
+  0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  35% { opacity: 1; transform: scale(1.25) rotate(45deg); }
+  100% { opacity: 0; transform: scale(0.6) rotate(90deg); }
+}
+
+/* =========================================================
+   DEFEAT / GAME OVER DRAMATIC EFFECTS (ADDITIVE ONLY)
+   ========================================================= */
+.vignette--defeat-pulse {
+  animation: defeatVignettePulse 6s ease-in-out infinite;
+}
+
+@keyframes defeatVignettePulse {
+  0%, 100% { opacity: 0.9; }
+  50% { opacity: 1; }
+}
+
+.crimson-glow-aura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, rgba(145, 18, 28, 0.22) 0%, rgba(85, 10, 16, 0.08) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  animation: crimsonBreathe 5s ease-in-out infinite;
+}
+
+.screen.is-active .crimson-glow-aura {
+  opacity: 1;
+}
+
+@keyframes crimsonBreathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+
+.crimson-ember {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(220, 65, 75, 0.9) 0%, transparent 70%);
+  box-shadow: 0 0 8px rgba(180, 28, 38, 0.65);
+  animation: emberFade ease-in-out infinite;
+}
+
+@keyframes emberFade {
+  0%, 100% { transform: translateY(0) scale(0.7); opacity: 0.12; }
+  50% { transform: translateY(-22px) scale(1.15); opacity: 0.7; }
+}
+
+.screen.is-active .panel-title--gameover {
+  animation: gameOverReveal 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.screen.is-active .panel-subtitle--youlost {
+  animation: congratsSubReveal 0.9s ease-out 0.55s both;
+}
+
+@keyframes gameOverReveal {
+  0% { opacity: 0; transform: scale(1.04); filter: blur(4px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+
+/* =========================================================
+   DEMO / PREVIEW SCREEN SWITCHER BAR (SUBTLE TOP-RIGHT)
+   ========================================================= */
+.preview-bar {
+  position: absolute;
+  top: 1.4rem;
+  right: 1.8rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.35rem;
+  background: rgba(8, 10, 14, 0.78);
+  border: 1px solid rgba(185, 145, 69, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.preview-tab {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ivory-muted);
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preview-tab:hover {
+  color: var(--ivory);
+}
+
+.preview-tab.is-active {
+  color: var(--brass-bright);
+  border-color: rgba(240, 210, 138, 0.45);
+  background: rgba(185, 145, 69, 0.12);
+}
+
+/* =========================================================
+   SETTINGS MODAL
+   ========================================================= */
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: rgba(4, 5, 8, 0.82);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.settings-card {
+  width: 90%;
+  max-width: 480px;
+  padding: 2.4rem;
+  background: var(--panel-darker);
+  border: 1px solid var(--brass-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid rgba(185, 145, 69, 0.15);
+  font-size: 1.1rem;
+}
+
+.setting-row input[type="range"] {
+  accent-color: var(--brass-mid);
+  width: 140px;
+}
+
+.version-tag {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 7%;
+  z-index: 4;
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: rgba(166, 156, 138, 0.55);
+}
+
+/* game integration */
+#mansion-ui{position:fixed;inset:0;z-index:5;display:none}
+#mansion-ui.is-open{display:block}
+#mansion-ui,
+#mansion-ui .game-viewport,
+#mansion-ui .screen {
+  width: 100vw;
+  height: 100vh;
+}
+#mansion-ui .mansion-btn:disabled{opacity:.4;cursor:default}
+.run-stats{margin-top:1rem;color:var(--brass-bright);font-family:var(--font-display)}
+@media (max-height:760px){html{font-size:13px}}
+
+.setting-toggle-btn {
+  min-width: 82px;
+  padding: 0.35rem 0.85rem;
+  background: rgba(185, 145, 69, 0.14);
+  border: 1px solid var(--brass-border);
+  color: var(--brass-bright);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.setting-toggle-btn:hover,
+.setting-toggle-btn:active {
+  background: rgba(240, 210, 138, 0.24);
+  border-color: var(--brass-bright);
+}
+
+/* =========================================================
+   MOBILE TOUCH CONTROLS & PAUSE OVERLAY
+   ========================================================= */
+#touch-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 18;
+  display: none;
+  pointer-events: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+#touch-controls.is-visible {
+  display: block;
+}
+
+.touch-top-bar {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(10, 12, 18, 0.78);
+  border: 1px solid rgba(185, 145, 69, 0.45);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+  cursor: pointer;
+}
+
+.touch-pill-btn svg {
+  width: 15px;
+  height: 15px;
+  color: var(--brass-bright);
+  flex-shrink: 0;
+}
+
+.touch-pill-btn.is-muted {
+  border-color: rgba(200, 90, 98, 0.65);
+  color: #e8b4b8;
+}
+
+.touch-pill-btn.is-muted svg {
+  color: #e5737b;
+}
+
+.touch-pill-btn:active {
+  transform: scale(0.95);
+  background: rgba(28, 24, 18, 0.9);
+}
+
+/* Virtual Joystick (Bottom Left) */
+.touch-joystick-zone {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: 152px;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-joystick-base {
+  position: relative;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 22, 30, 0.58) 0%, rgba(8, 10, 15, 0.78) 100%);
+  border: 2px solid rgba(185, 145, 69, 0.42);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    inset 0 0 18px rgba(185, 145, 69, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.touch-joystick-base.is-active {
+  border-color: rgba(240, 210, 138, 0.85);
+  box-shadow:
+    0 8px 26px rgba(0, 0, 0, 0.75),
+    0 0 18px rgba(240, 210, 138, 0.25);
+}
+
+.touch-joystick-cross {
+  position: absolute;
+  inset: 18px;
+  border-radius: 50%;
+  border: 1px dashed rgba(185, 145, 69, 0.22);
+  pointer-events: none;
+}
+
+.touch-joystick-knob {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a3121 0%, #171410 70%, #0d0b09 100%);
+  border: 2px solid rgba(240, 210, 138, 0.78);
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.8),
+    inset 0 1px 2px rgba(255, 240, 196, 0.35);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* Action Buttons (Bottom Right) */
+.touch-actions {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 14px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, rgba(28, 26, 24, 0.84) 0%, rgba(10, 11, 16, 0.88) 100%);
+  border: 2px solid rgba(185, 145, 69, 0.48);
+  color: var(--ivory);
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(240, 210, 138, 0.2);
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.touch-action-btn svg {
+  color: var(--brass-bright);
+  pointer-events: none;
+}
+
+.touch-action-btn span {
+  pointer-events: none;
+  line-height: 1;
+}
+
+.touch-btn--sprint {
+  width: 64px;
+  height: 64px;
+  font-size: 9px;
+  margin-right: 6px;
+}
+
+.touch-btn--sprint svg {
+  width: 22px;
+  height: 22px;
+}
+
+.touch-btn--sprint.is-active {
+  transform: scale(0.95);
+  border-color: #ffe39b;
+  background: radial-gradient(circle, rgba(185, 145, 69, 0.38) 0%, rgba(24, 20, 14, 0.92) 100%);
+  box-shadow:
+    0 0 22px rgba(240, 210, 138, 0.5),
+    inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.touch-btn--interact {
+  width: 82px;
+  height: 82px;
+  font-size: 9.5px;
+  opacity: 0.68;
+}
+
+.touch-btn--interact svg {
+  width: 26px;
+  height: 26px;
+}
+
+.touch-btn--interact.is-ready {
+  opacity: 1;
+  border-color: #ffe59e;
+  background: radial-gradient(circle, rgba(64, 50, 24, 0.92) 0%, rgba(18, 15, 11, 0.94) 100%);
+  box-shadow:
+    0 0 24px rgba(240, 210, 138, 0.48),
+    inset 0 1px 2px rgba(255, 240, 196, 0.4);
+}
+
+.touch-btn--interact.is-pressed {
+  transform: scale(0.92);
+}
+
+/* Pause Overlay */
+#touch-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 5, 8, 0.8);
+  backdrop-filter: blur(8px);
+  padding: 16px;
+}
+
+#touch-pause-overlay.is-open {
+  display: flex;
+}
+
+.pause-card {
+  width: 100%;
+  max-width: 390px;
+  padding: 2rem 2rem;
+  background: var(--panel-darker);
+  border: 1px solid var(--brass-border);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+  text-align: center;
+}
+
+.pause-hint {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--ivory-muted);
+  margin-bottom: 1.4rem;
+  font-size: 1.05rem;
+}
+
+/* =========================================================
+   MOBILE RESPONSIVE ADJUSTMENTS
+   ========================================================= */
+@media (pointer: coarse) {
+  .version-tag {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .main-menu-content {
+    padding: 0 6%;
+    align-items: flex-start;
+  }
+  .title-lockup {
+    margin-bottom: 2rem;
+  }
+  .menu-nav {
+    max-width: 100%;
+  }
+  .mansion-btn {
+    font-size: 0.9rem;
+    height: 52px;
+  }
+  .mansion-btn--primary {
+    height: 60px;
+  }
+  .results-stage {
+    justify-content: center;
+    padding: 0 5%;
+  }
+  .results-panel {
+    padding: 2rem 1.4rem;
+  }
+  .settings-card {
+    padding: 1.6rem 1.3rem;
+  }
+}
+
+@media (max-height: 540px) {
+  .title-lockup {
+    margin-bottom: 1rem;
+  }
+  .title-eyebrow {
+    margin-bottom: 0.35rem;
+    font-size: 0.65rem;
+  }
+  .game-title {
+    font-size: clamp(1.5rem, 3.6vw, 2.35rem);
+  }
+  .title-divider {
+    margin-top: 0.6rem;
+  }
+  .menu-nav {
+    gap: 0.5rem;
+    max-width: 310px;
+  }
+  .mansion-btn {
+    height: 40px;
+    font-size: 0.78rem;
+    padding: 0 1.1rem;
+  }
+  .mansion-btn--primary {
+    height: 46px;
+  }
+  .version-tag {
+    display: none;
+  }
+  .results-panel {
+    padding: 1.4rem 1.6rem;
+    max-width: 440px;
+  }
+  .panel-actions {
+    gap: 0.55rem;
+  }
+  .settings-card,
+  .pause-card {
+    padding: 1.2rem 1.4rem;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .touch-joystick-zone {
+    width: 132px;
+    height: 132px;
+  }
+  .touch-joystick-base {
+    width: 106px;
+    height: 106px;
+  }
+  .touch-joystick-knob {
+    width: 44px;
+    height: 44px;
+  }
+  .touch-btn--sprint {
+    width: 56px;
+    height: 56px;
+  }
+  .touch-btn--interact {
+    width: 72px;
+    height: 72px;
+  }
+}

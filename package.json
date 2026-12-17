@@ -1,0 +1,19 @@
+{
+  "name": "the-quiet-mansion",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Quiet Mansion - a fantasy stealth game where the ghost sees but cannot hear.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "validate": "node tools/validate.mjs"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.0"
+  }
+}
